@@ -1,0 +1,44 @@
+<div class="masterpa">
+  <aside class="sidebar glass">
+    <div class="brand">
+      <div class="dot"></div>
+      <div>
+        <div class="title">FleetPulse</div>
+        <div class="muted small">Control de flota (MVP)</div>
+      </div>
+    </div>
+
+    <div class="usercard glass">
+      <div class="muted small">Usuario</div>
+      <div class="username">{{ displayName }}</div>
+      <div class="muted small">email: <b>{{ email }}</b></div>
+      <div class="muted small">role: <b>{{ role }}</b></div>
+    </div>
+
+    <nav class="nav">
+      <a routerLink="/dashboard" routerLinkActive="active">
+        <mat-icon>dashboard</mat-icon>
+        Monitor de flota
+      </a>
+      <a class="disabled">
+        <mat-icon>schedule</mat-icon>
+        Horarios
+      </a>
+      <a class="disabled">
+        <mat-icon>edit_note</mat-icon>
+        CRUD 
+      </a>
+    </nav>
+
+    <div class="spacer"></div>
+
+    <button mat-stroked-button class="logout" (click)="msal.logout()">
+      <mat-icon>logout</mat-icon>
+      Cerrar sesión
+    </button>
+  </aside>
+
+  <main class="content">
+    <router-outlet></router-outlet>
+  </main>
+</div>
