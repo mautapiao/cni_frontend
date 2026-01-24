@@ -1,0 +1,117 @@
+<div class="page">
+  <div class="header">
+    <div>
+      <h2>Buses</h2>
+      <p class="sub">Listado y mantenimiento (crear / editar / eliminar).</p>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn secondary" (click)="cargar()" [disabled]="loading">
+        Refrescar
+      </button>
+      <button type="button" class="btn" (click)="onCrearNuevo()" [disabled]="loading">
+        Nuevo bus
+      </button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <h3>{{ editingId ? 'Editar bus' : 'Crear bus' }}</h3>
+
+      <form [formGroup]="form">
+        <div class="row">
+          <label>ID</label>
+          <input class="input" [value]="editingId ?? '—'" disabled />
+        </div>
+
+        <div class="row">
+          <label>Patente</label>
+          <input
+            class="input"
+            type="text"
+            formControlName="patente"
+            placeholder="Ej: ABC-123"
+            [class.invalid]="patenteInvalid"
+          />
+          <small class="error" *ngIf="patenteInvalid">Patente obligatoria.</small>
+        </div>
+
+        <div class="row">
+          <label>Chofer</label>
+          <input
+            class="input"
+            type="text"
+            formControlName="chofer"
+            placeholder="Ej: Juan Pérez"
+            [class.invalid]="choferInvalid"
+          />
+          <small class="error" *ngIf="choferInvalid">Chofer obligatorio.</small>
+        </div>
+
+        <div class="row">
+          <label>Línea ID</label>
+          <input
+            class="input"
+            type="number"
+            formControlName="lineaId"
+            placeholder="Ej: 1"
+            [class.invalid]="lineaIdInvalid"
+          />
+          <small class="error" *ngIf="lineaIdInvalid">
+            Debes indicar lineaId (backend requiere linea.id).
+          </small>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn" (click)="onGuardar()" [disabled]="loading">
+            {{ editingId ? 'Actualizar' : 'Crear' }}
+          </button>
+
+          <button type="button" class="btn secondary" (click)="onCancelarEdicion()" [disabled]="loading">
+            Cancelar
+          </button>
+        </div>
+      </form>
+
+      <div class="state" *ngIf="loading">Procesando...</div>
+      <div class="state errorBox" *ngIf="errorMsg">{{ errorMsg }}</div>
+    </section>
+
+    <section class="card">
+      <h3>Listado</h3>
+
+      <div class="state" *ngIf="loading">Cargando...</div>
+
+      <div class="tableWrap" *ngIf="!loading">
+        <table class="table">
+          <thead>
+            <tr>
+              <th style="width: 70px">ID</th>
+              <th style="width: 120px">Patente</th>
+              <th>Chofer</th>
+              <th style="width: 110px">Línea ID</th>
+              <th style="width: 160px">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let b of buses">
+              <td>{{ b.id }}</td>
+              <td>{{ b.patente }}</td>
+              <td>{{ b.chofer }}</td>
+              <td>{{ b.linea?.id }}</td>
+              <td class="actionsCol">
+                <button type="button" class="btn small" (click)="onEditar(b)">Editar</button>
+                <button type="button" class="btn small danger" (click)="onEliminar(b)">Eliminar</button>
+              </td>
+            </tr>
+
+            <tr *ngIf="buses.length === 0">
+              <td colspan="5" class="empty">No hay buses registrados.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</div>

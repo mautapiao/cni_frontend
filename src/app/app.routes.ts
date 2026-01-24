@@ -20,6 +20,7 @@ export const routes: Routes = [
       { path: 'dashboard', loadComponent: () => import('./pages/dashboard/dashboard.component').then(m => m.DashboardComponent) },
       { path: 'profile', component: ProfileComponent, canActivate: [MsalGuard] },
       { path: 'lineas', loadComponent: () => import('./pages/lineas/lineas/lineas.component').then(m => m.LineasComponent), canActivate: [MsalGuard] },
+      { path: 'buses', loadComponent: () => import('./pages/buses/buses/buses.component').then(m => m.BusesComponent) }
     ]
   },
   // {
