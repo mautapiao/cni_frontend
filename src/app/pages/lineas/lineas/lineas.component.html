@@ -1,0 +1,122 @@
+<div class="page">
+  <div class="header">
+    <div>
+      <h2>Líneas</h2>
+      <p class="sub">Listado y mantenimiento (crear / editar / eliminar).</p>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn secondary" (click)="cargar()" [disabled]="loading">
+        Refrescar
+      </button>
+      <button type="button" class="btn" (click)="onCrearNueva()" [disabled]="loading">
+        Nueva línea
+      </button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <h3>{{ editingId ? 'Editar línea' : 'Crear línea' }}</h3>
+
+      <form [formGroup]="form">
+        <div class="row">
+          <label>ID</label>
+          <input
+            class="input"
+            [value]="editingId ?? '—'"
+            disabled
+            placeholder="Se genera automáticamente"
+          />
+        </div>
+
+        <div class="row">
+          <label>Descripción</label>
+          <input
+            class="input"
+            type="text"
+            formControlName="descripcion"
+            placeholder="Ej: LINEA 1"
+            [class.invalid]="descripcionInvalid"
+          />
+          <small class="error" *ngIf="descripcionInvalid">
+            La descripción es obligatoria (máx. 250).
+          </small>
+        </div>
+
+        <div class="row">
+          <label>Usuario ID</label>
+          <input
+            class="input"
+            type="number"
+            formControlName="usuarioId"
+            placeholder="Ej: 2"
+            [class.invalid]="usuarioIdInvalid"
+          />
+          <small class="error" *ngIf="usuarioIdInvalid">
+            Debes indicar usuarioId (backend requiere usuario.id).
+          </small>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn" (click)="onGuardar()" [disabled]="loading">
+            {{ editingId ? 'Actualizar' : 'Crear' }}
+          </button>
+
+          <button
+            type="button"
+            class="btn secondary"
+            (click)="onCancelarEdicion()"
+            [disabled]="loading"
+          >
+            Cancelar
+          </button>
+        </div>
+      </form>
+
+      <div class="state" *ngIf="loading">Procesando...</div>
+      <div class="state errorBox" *ngIf="errorMsg">{{ errorMsg }}</div>
+    </section>
+
+    <section class="card">
+      <h3>Listado</h3>
+
+      <div class="state" *ngIf="loading">Cargando...</div>
+
+      <div class="tableWrap" *ngIf="!loading">
+        <table class="table">
+          <thead>
+            <tr>
+              <th style="width: 70px">ID</th>
+              <th>Descripción</th>
+              <th style="width: 110px">Usuario ID</th>
+              <th style="width: 180px">Email</th>
+              <th style="width: 160px">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let l of lineas">
+              <td>{{ l.id }}</td>
+              <td>{{ l.descripcion }}</td>
+              <td>{{ l.usuario?.id }}</td>
+              <td>{{ l.usuario?.email || '—' }}</td>
+
+              <td class="actionsCol">
+                <button type="button" class="btn small" (click)="onEditar(l)">
+                  Editar
+                </button>
+                <button type="button" class="btn small danger" (click)="onEliminar(l)">
+                  Eliminar
+                </button>
+              </td>
+            </tr>
+
+            <tr *ngIf="lineas.length === 0">
+              <td colspan="5" class="empty">No hay líneas registradas.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</div>

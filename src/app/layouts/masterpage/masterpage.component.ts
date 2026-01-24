@@ -6,6 +6,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon'; 
 import { AuthService } from 'src/app/core/auth/auth.service';
 import { MsalService } from '@azure/msal-angular';
+import { DefaultBackendService } from 'src/app/service/default-backend.service';
 
 @Component({
   selector: 'app-masterpage',
@@ -25,7 +26,11 @@ export class MasterpageComponent implements OnInit {
   email = '—';
   role = 'OPERADOR'; //el rol se debe traer del baken
 
-   constructor(public msal: MsalService) {  }
+  loading = false;
+  error: string | null = null;
+  response: any = null;
+  
+   constructor(public msal: MsalService, private backend: DefaultBackendService) {  }
 
   ngOnInit(): void {
     const account =
@@ -51,5 +56,22 @@ export class MasterpageComponent implements OnInit {
       ?? claims.email
       ?? account.username
       ?? '—';
+  }
+
+  probarEndpoint() {
+    this.loading = true;
+    this.error = null;
+    this.response = null;
+
+    this.backend.getUsuario(1).subscribe({
+      next: (data) => {
+        this.response = data;
+        this.loading = false;
+      },
+      error: (err) => {
+        this.error = err?.error ? JSON.stringify(err.error) : (err?.message ?? 'Error desconocido');
+        this.loading = false;
+      }
+    });
   }
 }

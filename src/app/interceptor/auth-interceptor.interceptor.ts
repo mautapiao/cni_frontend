@@ -11,7 +11,7 @@ import { Observable } from 'rxjs';
 @Injectable()
 export class AuthInterceptorInterceptor implements HttpInterceptor {
   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
-    const token = localStorage.getItem('jwt');
+    const token = localStorage.getItem('token');
     console.log('Token enviado en el header Authorization:', token);
     if (!token) {
       return next.handle(req);

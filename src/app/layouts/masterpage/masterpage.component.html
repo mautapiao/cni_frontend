@@ -15,6 +15,20 @@
       <div class="muted small">role: <b>{{ role }}</b></div>
     </div>
 
+    <button type="button" (click)="probarEndpoint()">
+  Probar BFF /bff/1
+</button>
+
+<div *ngIf="loading">Cargando...</div>
+
+<div *ngIf="error" style="color: red; margin-top: 12px;">
+  Error: {{ error }}
+</div>
+
+<pre *ngIf="response" style="margin-top: 12px;">
+{{ response | json }}
+</pre>
+
     <nav class="nav">
       <a routerLink="/dashboard" routerLinkActive="active">
         <mat-icon>dashboard</mat-icon>
@@ -24,9 +38,9 @@
         <mat-icon>schedule</mat-icon>
         Horarios
       </a>
-      <a class="disabled">
+      <a routerLink="/lineas" routerLinkActive="active">
         <mat-icon>edit_note</mat-icon>
-        CRUD 
+        Líneas
       </a>
     </nav>
 
