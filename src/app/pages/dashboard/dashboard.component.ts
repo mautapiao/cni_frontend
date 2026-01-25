@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
@@ -7,46 +7,164 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 
-type Estado = 'EN_RUTA'|'DETENIDO'|'EN_PANNE';
-type Card = { patente:string; chofer:string; estado:Estado; ruta:string; interseccion:string; };
+import { RecorridosService, Recorrido } from '../../service/recorridos.service';
+
+type Estado = 'EN_RUTA' | 'DETENIDO' | 'EN_PANNE' | 'OTRO';
+
+interface BusEstado {
+  busId: number;
+  patente: string;
+  chofer: string;
+  estado: Estado;
+  ruta: string;
+  interseccion: string;
+  fecha: string;
+  lineaId?: number;
+  lineaDesc?: string;
+}
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatButtonModule, MatIconModule, MatFormFieldModule, MatInputModule],
+  imports: [
+    CommonModule,
+    FormsModule,
+    MatButtonModule,
+    MatIconModule,
+    MatFormFieldModule,
+    MatInputModule,
+  ],
   templateUrl: './dashboard.component.html',
-  styleUrl: './dashboard.component.css'
+  styleUrl: './dashboard.component.css',
 })
-export class DashboardComponent {
-  running = true;
-  lastUpdated = new Date().toISOString().slice(0,19).replace('T',' ');
-  filter: 'ALL'|Estado = 'ALL';
-  q = '';
+export class DashboardComponent implements OnInit {
+  loading = false;
+  errorMsg = '';
 
-  data: Card[] = [
-    { patente:'ABC-101', chofer:'Mendoza', estado:'EN_PANNE', ruta:'Av. Javier Prado', interseccion:'con Av. San Luis' },
-    { patente:'ABC-102', chofer:'Sánchez', estado:'EN_PANNE', ruta:'Panamericana Sur', interseccion:'Km 18' },
-    { patente:'ABC-103', chofer:'Rojas', estado:'DETENIDO', ruta:'Av. Brasil', interseccion:'con Bolívar' },
-    { patente:'ABC-104', chofer:'Gutiérrez', estado:'DETENIDO', ruta:'Av. La Marina', interseccion:'con Sucre' },
-    { patente:'ABC-105', chofer:'Flores', estado:'EN_RUTA', ruta:'Av. Arequipa', interseccion:'con Angamos' },
-    { patente:'ABC-106', chofer:'Cárdenas', estado:'DETENIDO', ruta:'Av. Canadá', interseccion:'con Aviación' },
-  ];
+  totalBuses = 0;
+  enRuta = 0;
+  detenidos = 0;
+  enPanne = 0;
 
-  get filtered() {
-    const q = this.q.trim().toLowerCase();
-    return this.data
-      .filter(x => this.filter==='ALL' ? true : x.estado===this.filter)
-      .filter(x => !q ? true : (x.patente.toLowerCase().includes(q) || x.chofer.toLowerCase().includes(q)));
+  busesEstado: BusEstado[] = [];
+
+  filtroEstado: 'TODOS' | 'EN_RUTA' | 'DETENIDO' | 'EN_PANNE' = 'TODOS';
+  searchText = '';
+
+  constructor(private recorridosService: RecorridosService) {}
+
+  ngOnInit(): void {
+    this.cargarRecorridos();
   }
 
-  get kpis() {
-    const total = this.data.length;
-    const ruta = this.data.filter(x => x.estado==='EN_RUTA').length;
-    const det  = this.data.filter(x => x.estado==='DETENIDO').length;
-    const pan  = this.data.filter(x => x.estado==='EN_PANNE').length;
-    return { total, ruta, det, pan };
+  cargarRecorridos(): void {
+    this.loading = true;
+    this.errorMsg = '';
+
+    this.recorridosService.listar().subscribe({
+      next: (recorridos) => {
+        const lastByBus = this.ultimoRecorridoPorBus(recorridos ?? []);
+        this.busesEstado = lastByBus;
+
+        this.totalBuses = lastByBus.length;
+        this.enRuta = lastByBus.filter((x) => x.estado === 'EN_RUTA').length;
+        this.detenidos = lastByBus.filter((x) => x.estado === 'DETENIDO').length;
+        this.enPanne = lastByBus.filter((x) => x.estado === 'EN_PANNE').length;
+
+        this.loading = false;
+      },
+      error: (err) => {
+        this.loading = false;
+        this.errorMsg =
+          this.toErrorMessage(err) || 'No se pudieron cargar los recorridos.';
+      },
+    });
   }
 
-  toggle() { this.running = !this.running; }
-  refresh() { this.lastUpdated = new Date().toISOString().slice(0,19).replace('T',' '); }
+  private ultimoRecorridoPorBus(recorridos: Recorrido[]): BusEstado[] {
+  const map = new Map<number, Recorrido>();
+
+  for (const r of recorridos) {
+    const id = r.busId;              // ✅ ahora viene plano
+    if (id == null) continue;
+
+    const prev = map.get(id);
+    if (!prev) {
+      map.set(id, r);
+      continue;
+    }
+
+    const prevDate = new Date(prev.fecha).getTime();
+    const currDate = new Date(r.fecha).getTime();
+    if (currDate > prevDate) map.set(id, r);
+  }
+
+  return Array.from(map.values())
+    .map((r) => ({
+      busId: r.busId,
+      patente: `Bus #${r.busId}`,     // ✅ placeholder
+      chofer: '—',                    // ✅ placeholder
+      estado: this.normalizarEstado(r.estado),
+      ruta: r.ruta,
+      interseccion: r.interseccion,
+      fecha: r.fecha,
+      lineaId: r.lineaId,
+      lineaDesc: r.lineaId ? `Línea #${r.lineaId}` : undefined,
+    }))
+    .sort((a, b) => a.busId - b.busId);
+  }
+
+  private normalizarEstado(s: string): Estado {
+    const v = (s ?? '').trim().toUpperCase();
+    if (v === 'EN_RUTA') return 'EN_RUTA';
+    if (v === 'DETENIDO') return 'DETENIDO';
+    if (v === 'EN_PANNE') return 'EN_PANNE';
+    return 'OTRO';
+  }
+
+  get busesFiltrados(): BusEstado[] {
+    let list = this.busesEstado;
+
+    if (this.filtroEstado !== 'TODOS') {
+      list = list.filter((x) => x.estado === this.filtroEstado);
+    }
+
+    const q = this.searchText.trim().toLowerCase();
+    if (q) {
+      list = list.filter(x =>
+      String(x.busId).includes(q) ||
+      (x.lineaId != null && String(x.lineaId).includes(q)) ||
+      x.patente.toLowerCase().includes(q) ||
+      x.chofer.toLowerCase().includes(q)
+    );
+    }
+
+    return list;
+  }
+
+  setFiltro(f: 'TODOS' | 'EN_RUTA' | 'DETENIDO' | 'EN_PANNE'): void {
+    this.filtroEstado = f;
+  }
+
+  badgeClass(e: Estado): string {
+    switch (e) {
+      case 'EN_RUTA':
+        return 'badge ruta';
+      case 'DETENIDO':
+        return 'badge detenido';
+      case 'EN_PANNE':
+        return 'badge panne';
+      default:
+        return 'badge otro';
+    }
+  }
+
+  private toErrorMessage(err: any): string {
+    const e = err?.error;
+    if (!e) return err?.message ?? 'Error desconocido';
+    if (typeof e === 'string') return e;
+    if (e.message && typeof e.message === 'string') return e.message;
+    if (e.error && typeof e.error === 'string') return e.error;
+    return JSON.stringify(e);
+  }
 }

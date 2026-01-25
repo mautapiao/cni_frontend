@@ -1,77 +1,104 @@
-.topbar{
+.dash { padding: 18px 22px; }
+
+.dash-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.title h2 { margin: 0; font-size: 28px; }
+.sub { color: #666; margin-top: 4px; }
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.search { width: 360px; }
+
+.state-row {
+  display: flex;
+  gap: 18px;
+  margin: 10px 0 14px;
+}
+
+.stat {
+  background: #fff;
+  border-radius: 12px;
+  padding: 12px 14px;
+  box-shadow: 0 1px 10px rgba(0,0,0,.06);
+  min-width: 140px;
+}
+
+.stat-label { color: #666; font-size: 12px; }
+.stat-value { font-size: 22px; font-weight: 700; margin-top: 4px; }
+.stat-value.ruta { color: #1a7f37; }
+.stat-value.detenido { color: #b26a00; }
+.stat-value.panne { color: #b42318; }
+
+.filters {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.filters-label { color:#666; margin-right: 6px; }
+
+.filters button.active {
+  border-color: #7c4dff !important;
+}
+
+.loading { margin: 10px 0; }
+.error { margin: 10px 0; color: #b42318; }
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.bus-card {
+  background: #fff;
+  border-radius: 14px;
+  padding: 14px 14px 12px;
+  box-shadow: 0 1px 12px rgba(0,0,0,.06);
+}
+
+.bus-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.bus-id { font-weight: 800; }
+.muted { color:#666; }
+
+.street { margin-top: 6px; }
+
+.bus-bottom {
   display:flex;
   justify-content: space-between;
-  align-items:flex-start;
-  gap: 14px;
-  padding: 10px 6px 6px;
+  margin-top: 12px;
+  font-size: 12px;
 }
-.actions{ display:flex; align-items:center; gap: 10px; }
-.h1{ font-size: 18px; font-weight: 800; }
-.h2{ font-size: 28px; font-weight: 900; margin-top: 8px; }
-.small{ font-size: 12px; }
+.ping { font-weight: 700; }
 
-.title-row{
-  display:flex;
-  justify-content: space-between;
-  align-items:center;
-  padding: 6px;
+.badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid transparent;
 }
-.live{
-  display:flex; align-items:center; gap: 6px;
-  border-color: rgba(59,130,246,0.6);
-  background: rgba(59,130,246,0.14);
-}
+.badge.ruta { background:#e9f7ee; border-color:#b7ebc6; }
+.badge.detenido { background:#fff4e5; border-color:#ffd59e; }
+.badge.panne { background:#ffeaea; border-color:#ffb4b4; }
+.badge.otro { background:#f2f2f2; border-color:#d9d9d9; }
 
-.kpis{
-  display:grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 14px;
-  padding: 6px;
-}
-.kpi{ padding: 18px; }
-.green{ color: #34d399; }
-.yellow{ color: #fbbf24; }
-.red{ color: #fb7185; }
-
-.filters{
-  margin: 10px 6px;
-  padding: 16px;
-  display:flex;
-  justify-content: space-between;
-  gap: 14px;
-}
-.chips{ display:flex; gap: 10px; flex-wrap: wrap; }
-.chips button.active{
-  border-color: rgba(59,130,246,0.65);
-  background: rgba(59,130,246,0.14);
-}
-.search{ width: 420px; }
-
-.grid{
-  display:grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
-  padding: 6px 6px 18px;
-}
-.bus-card{ padding: 16px; min-height: 200px; }
-.row{ display:flex; justify-content: space-between; align-items:center; gap: 10px; }
-
-.section{ margin-top: 14px; }
-.value{ font-weight: 700; margin-top: 6px; }
-
-.status{
-  font-size: 12px; font-weight: 800;
-  padding: 5px 10px; border-radius: 999px;
-  border: 1px solid rgba(255,255,255,0.10);
-  background: rgba(255,255,255,0.08);
-}
-.status.ruta{ background: rgba(52,211,153,0.12); border-color: rgba(52,211,153,0.35); }
-.status.det{ background: rgba(251,191,36,0.14); border-color: rgba(251,191,36,0.35); }
-.status.pan{ background: rgba(248,113,113,0.12); border-color: rgba(248,113,113,0.35); }
-
-.footer{
-  display:flex;
-  justify-content: space-between;
-  align-items:center;
-  margin-top: 18px;
+.empty {
+  color:#666;
+  padding: 18px;
 }

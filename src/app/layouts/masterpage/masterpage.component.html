@@ -3,7 +3,7 @@
     <div class="brand">
       <div class="dot"></div>
       <div>
-        <div class="title">FleetPulse</div>
+        <div class="title">Monitoreo Continuo</div>
         <div class="muted small">Control de flota (MVP)</div>
       </div>
     </div>
@@ -14,20 +14,6 @@
       <div class="muted small">email: <b>{{ email }}</b></div>
       <div class="muted small">role: <b>{{ role }}</b></div>
     </div>
-
-    <button type="button" (click)="probarEndpoint()">
-  Probar BFF /bff/1
-</button>
-
-<div *ngIf="loading">Cargando...</div>
-
-<div *ngIf="error" style="color: red; margin-top: 12px;">
-  Error: {{ error }}
-</div>
-
-<pre *ngIf="response" style="margin-top: 12px;">
-{{ response | json }}
-</pre>
 
     <nav class="nav">
       <a routerLink="/dashboard" routerLinkActive="active">

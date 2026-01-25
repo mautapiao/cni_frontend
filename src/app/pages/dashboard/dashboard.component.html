@@ -1,78 +1,112 @@
-<div class="topbar">
-  <div>
-    <div class="h1">Centro de Control</div>
-    <div class="muted">Monitorización en tiempo real (simulada)</div>
+<div class="dash">
+  <div class="dash-header">
+    <div class="title">
+      <h2>Monitor de flota</h2>
+      <div class="sub">Vista operacional: estados + calle + distancia.</div>
+    </div>
+
+    <div class="header-actions">
+      <button mat-stroked-button type="button" (click)="cargarRecorridos()" [disabled]="loading">
+        <mat-icon>refresh</mat-icon>
+        Refrescar
+      </button>
+
+      <mat-form-field appearance="outline" class="search">
+        <mat-label>Buscar (ID/Patente/Chofer)</mat-label>
+        <input matInput type="text" [(ngModel)]="searchText" />
+        <button mat-icon-button matSuffix type="button" (click)="searchText=''" [disabled]="!searchText">
+          <mat-icon>close</mat-icon>
+        </button>
+      </mat-form-field>
+    </div>
   </div>
 
-  <div class="actions">
-    <div class="muted small">Última actualización <b>{{ lastUpdated }}</b></div>
+  <div class="state-row">
+    <div class="stat">
+      <div class="stat-label">Total buses</div>
+      <div class="stat-value">{{ totalBuses }}</div>
+    </div>
 
-    <button mat-stroked-button (click)="toggle()">
-      <mat-icon>{{ running ? 'pause' : 'play_arrow' }}</mat-icon>
-      {{ running ? 'Pausar' : 'Reanudar' }}
+    <div class="stat">
+      <div class="stat-label">En ruta</div>
+      <div class="stat-value ruta">{{ enRuta }}</div>
+    </div>
+
+    <div class="stat">
+      <div class="stat-label">Detenidos</div>
+      <div class="stat-value detenido">{{ detenidos }}</div>
+    </div>
+
+    <div class="stat">
+      <div class="stat-label">En panne</div>
+      <div class="stat-value panne">{{ enPanne }}</div>
+    </div>
+  </div>
+
+  <div class="filters">
+    <div class="filters-label">Filtros</div>
+
+    <button
+      mat-stroked-button
+      type="button"
+      [class.active]="filtroEstado==='TODOS'"
+      (click)="setFiltro('TODOS')">
+      Todos
     </button>
 
-    <button mat-flat-button color="primary" (click)="refresh()">
-      <mat-icon>refresh</mat-icon>
-      Refrescar
+    <button
+      mat-stroked-button
+      type="button"
+      [class.active]="filtroEstado==='EN_RUTA'"
+      (click)="setFiltro('EN_RUTA')">
+      En ruta
+    </button>
+
+    <button
+      mat-stroked-button
+      type="button"
+      [class.active]="filtroEstado==='DETENIDO'"
+      (click)="setFiltro('DETENIDO')">
+      Detenido
+    </button>
+
+    <button
+      mat-stroked-button
+      type="button"
+      [class.active]="filtroEstado==='EN_PANNE'"
+      (click)="setFiltro('EN_PANNE')"
+    >
+      En panne
     </button>
   </div>
-</div>
 
-<div class="title-row">
-  <div>
-    <div class="h2">Monitor de flota</div>
-    <div class="muted">Vista operacional sin mapa: estados + calle + distancia.</div>
-  </div>
-  <div class="badge live"><mat-icon>radio</mat-icon> LIVE</div>
-</div>
+  <div class="loading" *ngIf="loading">Cargando...</div>
+  <div class="error" *ngIf="errorMsg">{{ errorMsg }}</div>
 
-<div class="kpis">
-  <div class="kpi glass"><div class="muted">Total buses</div><div class="kpi-number">{{kpis.total}}</div></div>
-  <div class="kpi glass"><div class="muted">En ruta</div><div class="kpi-number green">{{kpis.ruta}}</div></div>
-  <div class="kpi glass"><div class="muted">Detenidos</div><div class="kpi-number yellow">{{kpis.det}}</div></div>
-  <div class="kpi glass"><div class="muted">En panne</div><div class="kpi-number red">{{kpis.pan}}</div></div>
-</div>
+  <div class="cards" *ngIf="!loading">
+    <div class="bus-card" *ngFor="let b of busesFiltrados">
+      <div class="bus-top">
+        <div class="bus-id">{{ b.patente }}</div>
+        <div [class]="badgeClass(b.estado)">{{ b.estado }}</div>
+      </div>
 
-<div class="filters glass">
-  <div class="left">
-    <div class="muted small">Filtros</div>
-    <div class="chips">
-      <button mat-stroked-button [class.active]="filter==='ALL'" (click)="filter='ALL'">Todos</button>
-      <button mat-stroked-button [class.active]="filter==='EN_RUTA'" (click)="filter='EN_RUTA'">En ruta</button>
-      <button mat-stroked-button [class.active]="filter==='DETENIDO'" (click)="filter='DETENIDO'">Detenido</button>
-      <button mat-stroked-button [class.active]="filter==='EN_PANNE'" (click)="filter='EN_PANNE'">En panne</button>
-    </div>
-  </div>
+      <div class="bus-line">
+        Calle actual
+        <div class="street">
+          <b>{{ b.ruta }} </b>
+          <span class="muted">con</span>
+          {{ b.interseccion }}
+        </div>
+      </div>
 
-  <div class="right">
-    <mat-form-field appearance="outline" class="search">
-      <mat-label>Buscar (ID/Patente/Chofer)</mat-label>
-      <input matInput [(ngModel)]="q" placeholder="Ej: ABC-101 o Mendoza">
-    </mat-form-field>
-  </div>
-</div>
-
-<div class="grid">
-  <div class="bus-card glass" *ngFor="let b of filtered">
-    <div class="row">
-      <span class="badge">{{ b.patente }}</span>
-      <span class="status" [class.ruta]="b.estado==='EN_RUTA'" [class.det]="b.estado==='DETENIDO'" [class.pan]="b.estado==='EN_PANNE'">
-        {{ b.estado }}
-      </span>
+      <div class="bus-bottom">
+        <span class="muted">Último ping</span>
+        <span class="ping">Live</span>
+      </div>
     </div>
 
-    <div class="muted small">Conductor: <b>{{ b.chofer }}</b></div>
-
-    <div class="section">
-      <div class="muted small">Calle actual</div>
-      <div class="value">{{ b.ruta }}</div>
-      <div class="muted small">{{ b.interseccion }}</div>
-    </div>
-
-    <div class="footer">
-      <div class="muted small">Último ping</div>
-      <span class="badge">Live</span>
+    <div class="empty" *ngIf="busesFiltrados.length === 0 && !errorMsg">
+      No hay recorridos para mostrar con los filtros actuales.
     </div>
   </div>
 </div>
