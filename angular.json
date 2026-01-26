@@ -27,7 +27,11 @@
               }
             ],
             "styles": [
+<<<<<<< HEAD
               "@angular/material/prebuilt-themes/azure-blue.css",
+=======
+              "@angular/material/prebuilt-themes/deeppurple-amber.css",
+>>>>>>> origin/main
               "src/styles.css"
             ],
             "scripts": []
@@ -118,7 +122,11 @@
               }
             ],
             "styles": [
+<<<<<<< HEAD
               "@angular/material/prebuilt-themes/azure-blue.css",
+=======
+              "@angular/material/prebuilt-themes/deeppurple-amber.css",
+>>>>>>> origin/main
               "src/styles.css"
             ],
             "scripts": []
@@ -126,8 +134,11 @@
         }
       }
     }
+<<<<<<< HEAD
   },
   "cli": {
     "analytics": false
+=======
+>>>>>>> origin/main
   }
 }
