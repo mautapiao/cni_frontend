@@ -39,7 +39,8 @@ export interface Recorrido {
 @Injectable({ providedIn: 'root' })
 export class RecorridosService {
   //private readonly baseUrl = 'http://localhost:8081/bff/api/recorridos';
-  private readonly baseUrl = 'http://100.50.182.201:8081/bff/api/recorridos';
+  //private readonly baseUrl = 'http://100.50.182.201:8081/bff/api/recorridos';
+  private readonly baseUrl = 'https://ztgfi7hrce.execute-api.us-east-1.amazonaws.com/bff/api/recorridos';
 
   constructor(private http: HttpClient) {}
 

@@ -23,7 +23,8 @@ export interface LineaUpsert {
 @Injectable({ providedIn: 'root' })
 export class LineasService {
   //private readonly baseUrl = 'http://localhost:8081/bff/api/lineas';
-   private readonly baseUrl = 'http://100.50.182.201:8081/bff/api/lineas';
+   //private readonly baseUrl = 'http://100.50.182.201:8081/bff/api/lineas';
+   private readonly baseUrl = 'https://ztgfi7hrce.execute-api.us-east-1.amazonaws.com/bff/api/lineas';
 
   constructor(private http: HttpClient) {}
 
